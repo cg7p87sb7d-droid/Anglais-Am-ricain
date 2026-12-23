@@ -136,11 +136,17 @@ function showView(name) {
   document.querySelectorAll(".nav-btn[data-view]").forEach(b => {
     b.classList.toggle("active", b.dataset.view === name);
   });
+  updatePremiumBadge();
   stopSpeaking();
   hideTTSBar();
   window.scrollTo(0, 0);
   if (name === "profile") renderProfile();
   if (name === "home") renderHome();
+}
+
+function updatePremiumBadge() {
+  const badge = document.getElementById("premium-badge");
+  if (badge) badge.style.display = License.isPremium() ? "flex" : "none";
 }
 
 document.querySelectorAll(".nav-btn[data-view]").forEach(btn => {
@@ -531,6 +537,7 @@ document.getElementById("license-btn").addEventListener("click", async () => {
     msg.textContent = "🎉 Licence activée ! Tout le contenu est débloqué.";
     msg.className = "license-msg ok";
     input.value = "";
+    updatePremiumBadge();
     renderProfile();
     renderHome();
   } else {
@@ -566,3 +573,4 @@ document.getElementById("btn-quick-talk").addEventListener("click", () => {
 loadState();
 renderBgDecor();
 renderHome();
+updatePremiumBadge();
