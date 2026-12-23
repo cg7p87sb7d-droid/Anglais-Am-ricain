@@ -517,9 +517,11 @@ function renderProfile() {
   if (premium) {
     status.innerHTML = '<div class="license-badge">👑 Premium actif — merci !</div>';
     activate.style.display = "none";
+    document.getElementById("btn-deactivate-license").style.display = "block";
   } else {
     status.innerHTML = '<div class="license-badge free">Version gratuite — 2 catégories incluses</div>';
     activate.style.display = "block";
+    document.getElementById("btn-deactivate-license").style.display = "none";
   }
   renderVoiceSettings();
 }
@@ -553,6 +555,14 @@ document.getElementById("btn-reset").addEventListener("click", () => {
     renderProfile();
     renderHome();
   }
+});
+
+document.getElementById("btn-deactivate-license").addEventListener("click", () => {
+  if (!confirm("Désactiver le Premium sur cet appareil ?")) return;
+  License.deactivate();
+  updatePremiumBadge();
+  renderProfile();
+  renderHome();
 });
 
 /* ————— Conversation rapide (bouton central) ————— */
