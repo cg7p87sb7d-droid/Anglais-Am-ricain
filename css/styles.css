@@ -180,6 +180,35 @@ body {
 .category-card.locked { opacity: 0.65; }
 .category-card.locked .cat-title { color: var(--text-dim); }
 
+/* ————— Réglages de voix ————— */
+.voice-settings {
+  background: rgba(10, 15, 44, 0.6); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px; margin-bottom: 16px; text-align: left;
+}
+.voice-settings h3 { font-size: 1rem; margin-bottom: 6px; }
+.voice-info { font-size: 0.78rem; color: var(--text-dim); margin-bottom: 12px; line-height: 1.5; }
+.voice-label { display: block; font-size: 0.8rem; color: var(--text-dim); margin: 10px 0 6px; }
+.voice-select {
+  width: 100%; padding: 12px; margin-bottom: 6px;
+  background: rgba(3, 8, 22, 0.8); color: var(--text);
+  border: 1px solid var(--border); border-radius: 10px;
+  font: inherit; font-size: 0.9rem;
+  -webkit-appearance: none; appearance: none;
+}
+.voice-select:focus { outline: none; border-color: var(--accent-cyan); }
+.speed-row { display: flex; gap: 8px; }
+.speed-btn {
+  flex: 1; padding: 10px 6px; cursor: pointer;
+  background: var(--bg-card); color: var(--text-dim);
+  border: 1px solid var(--border); border-radius: 10px;
+  font: inherit; font-size: 0.8rem; font-weight: 600;
+  transition: all 0.2s;
+}
+.speed-btn.active {
+  border-color: var(--accent-cyan); color: var(--accent-cyan);
+  background: rgba(0, 229, 255, 0.08);
+}
+
 /* ————— Licence ————— */
 .license-status { margin-bottom: 16px; }
 .license-badge {

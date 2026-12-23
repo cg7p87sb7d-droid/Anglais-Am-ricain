@@ -12,7 +12,9 @@ let state = {
   wordsLearned: {},  // "catId:index" -> true
   bestQuiz: 0,
   streak: 0,
-  lastActive: null   // date ISO du dernier jour actif
+  lastActive: null,  // date ISO du dernier jour actif
+  voiceURI: null,    // voix de prononciation choisie
+  speechRate: 0.9    // vitesse de prononciation
 };
 
 function loadState() {
@@ -48,24 +50,53 @@ function touchActivity() {
 }
 
 /* ————— Synthèse vocale américaine ————— */
-let voicesUS = [];
+let usVoices = [];
 let currentUtterance = null;
+let preferredVoiceURI = null;   // voix choisie par l'utilisateur
+let speechRate = 0.9;           // vitesse de prononciation
+
+/* Priorité de qualité des voix US (meilleures en premier) */
+const VOICE_PRIORITY = [
+  /samantha/i, /alex/i, /ava/i, /allison/i, /susan/i,
+  /google us english/i, /google.*us/i,
+  /karen/i, /moira/i, /tessa/i, /fiona/i,
+  /daniel/i, /arthur/i, /oliver/i,
+  /zira/i, /david/i, /mark/i, /guy/i
+];
+
+function scoreVoice(v) {
+  let score = 0;
+  if (v.lang === "en-US") score += 100;
+  else if (v.lang && v.lang.startsWith("en")) score += 20;
+  VOICE_PRIORITY.forEach((re, i) => {
+    if (re.test(v.name)) score += (100 - i * 5);
+  });
+  if (/enhanced|premium|neural/i.test(v.name)) score += 50;
+  if (/google/i.test(v.name)) score += 30;
+  return score;
+}
 
 function loadVoicesUS() {
   if (!("speechSynthesis" in window)) return;
   const all = speechSynthesis.getVoices();
-  voicesUS = all.filter(v =>
-    v.lang === "en-US" ||
-    /american|us english|samantha|alex|google us/i.test(v.name)
-  );
-  if (!voicesUS.length) {
-    voicesUS = all.filter(v => v.lang.startsWith("en"));
-  }
+  usVoices = all
+    .filter(v => v.lang === "en-US" || (v.lang && v.lang.startsWith("en")))
+    .sort((a, b) => scoreVoice(b) - scoreVoice(a));
+  populateVoiceSelect();
 }
 
 if ("speechSynthesis" in window) {
   loadVoicesUS();
   speechSynthesis.onvoiceschanged = loadVoicesUS;
+}
+
+function getActiveVoice() {
+  if (preferredVoiceURI) {
+    const v = usVoices.find(x => x.voiceURI === preferredVoiceURI);
+    if (v) return v;
+  }
+  const us = usVoices.filter(v => v.lang === "en-US");
+  return us[0] || usVoices[0] || null;
 }
 
 function speak(text, onEnd) {
@@ -76,9 +107,10 @@ function speak(text, onEnd) {
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "en-US";
-  u.rate = 0.85;   // plus lent pour les apprenants
+  u.rate = speechRate;
   u.pitch = 1.0;
-  if (voicesUS.length) u.voice = voicesUS[0];
+  const v = getActiveVoice();
+  if (v) { u.voice = v; u.lang = v.lang; }
   u.onend = () => { currentUtterance = null; if (onEnd) onEnd(); };
   u.onerror = () => { currentUtterance = null; if (onEnd) onEnd(); };
   currentUtterance = u;
@@ -258,6 +290,57 @@ document.getElementById("btn-lesson-done").addEventListener("click", () => {
   showView("home");
 });
 
+/* ————— Réglages de prononciation ————— */
+function populateVoiceSelect() {
+  const select = document.getElementById("voice-select");
+  if (!select) return;
+  select.innerHTML = "";
+  if (!usVoices.length) {
+    select.innerHTML = '<option>Aucune voix disponible</option>';
+    document.getElementById("voice-info").textContent =
+      "Aucune voix English trouvée. Sur iPhone : Réglages → Accessibilité → Contenu énoncé → Voix → téléchargez une voix English (US).";
+    return;
+  }
+  usVoices.forEach(v => {
+    const opt = document.createElement("option");
+    opt.value = v.voiceURI;
+    opt.textContent = v.name + (v.lang === "en-US" ? " 🇺🇸" : " (" + v.lang + ")");
+    if (v.voiceURI === getActiveVoice()?.voiceURI) opt.selected = true;
+    select.appendChild(opt);
+  });
+  const active = getActiveVoice();
+  document.getElementById("voice-info").textContent = active
+    ? "Voix active : " + active.name + " — testez avec une phrase ci-dessous."
+    : "";
+}
+
+function renderVoiceSettings() {
+  preferredVoiceURI = state.voiceURI;
+  speechRate = state.speechRate || 0.9;
+  populateVoiceSelect();
+  document.querySelectorAll(".speed-btn").forEach(b => {
+    b.classList.toggle("active", parseFloat(b.dataset.speed) === speechRate);
+  });
+}
+
+document.getElementById("voice-select").addEventListener("change", (e) => {
+  state.voiceURI = e.target.value;
+  preferredVoiceURI = state.voiceURI;
+  saveState();
+  speak("Hello! This is how I sound. What's up?");
+});
+
+document.querySelectorAll(".speed-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    speechRate = parseFloat(btn.dataset.speed);
+    state.speechRate = speechRate;
+    saveState();
+    document.querySelectorAll(".speed-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    speak("Hello! This is how I sound at this speed.");
+  });
+});
+
 /* ————— Barre TTS flottante ————— */
 let ttsQueueMode = false;
 
@@ -432,6 +515,7 @@ function renderProfile() {
     status.innerHTML = '<div class="license-badge free">Version gratuite — 2 catégories incluses</div>';
     activate.style.display = "block";
   }
+  renderVoiceSettings();
 }
 
 /* ————— Activation de licence ————— */
