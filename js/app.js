@@ -99,7 +99,7 @@ function getActiveVoice() {
   return us[0] || usVoices[0] || null;
 }
 
-function speak(text, onEnd) {
+function speakTTS(text, onEnd) {
   if (!("speechSynthesis" in window)) {
     if (onEnd) onEnd();
     return;
@@ -115,6 +115,21 @@ function speak(text, onEnd) {
   u.onerror = () => { currentUtterance = null; if (onEnd) onEnd(); };
   currentUtterance = u;
   speechSynthesis.speak(u);
+}
+
+/* Joue le MP3 pré-enregistré si disponible, sinon la voix du téléphone */
+function speak(text, onEnd, audioPath) {
+  if (audioPath) {
+    const audio = new Audio("audio/am/" + audioPath);
+    let settled = false;
+    const fallback = () => { if (!settled) { settled = true; speakTTS(text, onEnd); } };
+    audio.onended = () => { if (!settled) { settled = true; if (onEnd) onEnd(); } };
+    audio.onerror = fallback;
+    stopSpeaking();
+    audio.play().catch(fallback);
+    return;
+  }
+  speakTTS(text, onEnd);
 }
 
 function stopSpeaking() {
@@ -254,7 +269,7 @@ function openLesson(catId) {
     card.querySelector(".speak-btn").addEventListener("click", (e) => {
       const btn = e.currentTarget;
       btn.classList.add("speaking");
-      speak(p.en, () => btn.classList.remove("speaking"));
+      speak(p.en, () => btn.classList.remove("speaking"), currentCat.id + "_" + i + ".mp3");
       markLearned(key);
     });
     list.appendChild(card);
@@ -276,16 +291,18 @@ document.getElementById("btn-back-home").addEventListener("click", () => showVie
 
 document.getElementById("btn-listen-all").addEventListener("click", () => {
   if (!currentCat) return;
-  listenAllQueue = [...currentCat.phrases];
+  listenAllQueue = currentCat.phrases.map((p, i) => ({
+    en: p.en, audio: currentCat.id + "_" + i + ".mp3"
+  }));
   playNextInQueue();
   showTTSBar("Lecture de toute la leçon…", true);
 });
 
 function playNextInQueue() {
-  const p = listenAllQueue.shift();
-  if (!p) { hideTTSBar(); return; }
-  showTTSBar(p.en, false);
-  speak(p.en, playNextInQueue);
+  const item = listenAllQueue.shift();
+  if (!item) { hideTTSBar(); return; }
+  showTTSBar(item.en, false);
+  speak(item.en, playNextInQueue, item.audio);
 }
 
 document.getElementById("btn-lesson-done").addEventListener("click", () => {
@@ -433,7 +450,8 @@ function renderQuizQuestion() {
     <div id="quiz-feedback"></div>
   `;
 
-  document.getElementById("quiz-speak").addEventListener("click", () => speak(q.en));
+  document.getElementById("quiz-speak").addEventListener("click", () =>
+    speak(q.en, null, q.key ? q.key.replace(":", "_") + ".mp3" : null));
 
   const optionsDiv = body.querySelector(".quiz-options");
   q.options.forEach(opt => {
@@ -474,7 +492,7 @@ function answerQuiz(correct, btn, q) {
     quizIndex++;
     renderQuizQuestion();
   });
-  speak(q.en);
+  speak(q.en, null, q.key ? q.key.replace(":", "_") + ".mp3" : null);
 }
 
 function showQuizResult() {
@@ -572,11 +590,11 @@ document.getElementById("btn-quick-talk").addEventListener("click", () => {
   const all = [];
   CATEGORIES.forEach(cat => {
     if (cat.premium && !premium) return;
-    cat.phrases.forEach(p => all.push(p));
+    cat.phrases.forEach((p, i) => all.push({ ...p, key: cat.id + ":" + i }));
   });
   const p = all[Math.floor(Math.random() * all.length)];
   showTTSBar(p.en + "  —  " + p.fr, false);
-  speak(p.en);
+  speak(p.en, null, p.key.replace(":", "_") + ".mp3");
 });
 
 /* ————— Init ————— */
