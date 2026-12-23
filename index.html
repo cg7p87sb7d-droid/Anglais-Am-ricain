@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0a0f2c">
+  <title>Parle comme un Américain — Anglais facile</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Décor SVG animé de fond -->
+  <div id="bg-decor" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header id="app-header">
+    <div class="logo-row">
+      <img src="assets/logo.svg" alt="Logo" class="logo-img">
+      <span class="logo-text">PARLE COMME UN AMÉRICAIN</span>
+    </div>
+    <div id="streak-badge" class="streak-badge" title="Jours de suite">
+      <span id="streak-flame">🔥</span> <span id="streak-count">0</span>
+    </div>
+  </header>
+
+  <!-- Vue : Accueil -->
+  <main id="view-home" class="view active">
+    <section class="hero">
+      <div class="hero-card">
+        <p class="hero-kicker">Apprends l'anglais américain</p>
+        <h1 class="hero-title">PARLE<br><span>COMME UN</span><br>AMÉRICAIN</h1>
+        <p class="hero-sub">Des centaines d'expressions familières<br>avec prononciation vocale 🇺🇸</p>
+        <button id="btn-start" class="btn btn-primary btn-lg">▶ COMMENCER À APPRENDRE</button>
+      </div>
+    </section>
+
+    <section class="stats-row">
+      <div class="stat-card">
+        <span class="stat-num" id="stat-lessons">0</span>
+        <span class="stat-label">Leçons faites</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" id="stat-words">0</span>
+        <span class="stat-label">Expressions apprises</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" id="stat-quiz">0</span>
+        <span class="stat-label">Meilleur score quiz</span>
+      </div>
+    </section>
+
+    <section class="categories">
+      <h2 class="section-title">Choisis ta situation</h2>
+      <div id="category-grid" class="category-grid"></div>
+    </section>
+  </main>
+
+  <!-- Vue : Leçon / Dialogue -->
+  <main id="view-lesson" class="view">
+    <div class="lesson-header">
+      <button id="btn-back-home" class="btn btn-icon">←</button>
+      <div class="lesson-title-block">
+        <h2 id="lesson-title">Leçon</h2>
+        <p id="lesson-subtitle"></p>
+      </div>
+      <button id="btn-listen-all" class="btn btn-icon" title="Écouter toute la leçon">🎧</button>
+    </div>
+    <div class="progress-bar"><div id="lesson-progress"></div></div>
+    <div id="phrase-list" class="phrase-list"></div>
+    <button id="btn-lesson-done" class="btn btn-primary btn-lg" style="display:none">✓ LEÇON TERMINÉE</button>
+  </main>
+
+  <!-- Vue : Quiz -->
+  <main id="view-quiz" class="view">
+    <div class="lesson-header">
+      <button id="btn-back-quiz" class="btn btn-icon">←</button>
+      <div class="lesson-title-block">
+        <h2>Quiz express</h2>
+        <p id="quiz-counter">Question 1 / 10</p>
+      </div>
+      <div class="quiz-score">⭐ <span id="quiz-score">0</span></div>
+    </div>
+    <div class="progress-bar"><div id="quiz-progress"></div></div>
+    <div id="quiz-body" class="quiz-body"></div>
+    <div id="quiz-result" class="quiz-result" style="display:none"></div>
+  </main>
+
+  <!-- Vue : Profil -->
+  <main id="view-profile" class="view">
+    <div class="profile-card">
+      <div class="profile-avatar">🇺🇸</div>
+      <h2>Mon progression</h2>
+      <div class="profile-stats">
+        <div class="pstat"><span id="p-lessons">0</span><label>Leçons</label></div>
+        <div class="pstat"><span id="p-words">0</span><label>Expressions</label></div>
+        <div class="pstat"><span id="p-streak">0</span><label>Jours 🔥</label></div>
+        <div class="pstat"><span id="p-quiz">0%</span><label>Quiz</label></div>
+      </div>
+      <div class="profile-actions">
+        <button id="btn-reset" class="btn btn-danger">↺ Réinitialiser ma progression</button>
+      </div>
+      <p class="profile-note">Votre progression est sauvegardée sur cet appareil.</p>
+    </div>
+  </main>
+
+  <!-- Bottom navigation -->
+  <nav id="bottom-nav">
+    <button class="nav-btn active" data-view="home">
+      <span class="nav-icon">🏠</span><span>Accueil</span>
+    </button>
+    <button class="nav-btn" data-view="quiz">
+      <span class="nav-icon">🎯</span><span>Quiz</span>
+    </button>
+    <button class="nav-btn nav-center" id="btn-quick-talk" title="Conversation rapide">
+      <span class="nav-icon">🎤</span>
+    </button>
+    <button class="nav-btn" data-view="profile">
+      <span class="nav-icon">👤</span><span>Profil</span>
+    </button>
+  </nav>
+
+  <!-- Lecteur vocal flottant -->
+  <div id="tts-bar" class="tts-bar" style="display:none">
+    <button id="tts-play" class="tts-btn">▶</button>
+    <div class="tts-info">
+      <span id="tts-text"></span>
+      <span id="tts-status" class="tts-status"></span>
+    </div>
+    <button id="tts-close" class="tts-btn">✕</button>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
