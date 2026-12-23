@@ -150,20 +150,25 @@ function renderHome() {
 
   const grid = document.getElementById("category-grid");
   grid.innerHTML = "";
+  const premium = License.isPremium();
   CATEGORIES.forEach(cat => {
     const done = state.lessonsDone[cat.id];
+    const locked = cat.premium && !premium;
     const card = document.createElement("button");
-    card.className = "category-card";
+    card.className = "category-card" + (locked ? " locked" : "");
     card.innerHTML = `
-      <div class="cat-icon" style="background:${cat.couleur}22">${cat.icon}</div>
+      <div class="cat-icon" style="background:${cat.couleur}22">${locked ? "🔒" : cat.icon}</div>
       <div class="cat-info">
         <div class="cat-title">${cat.titre}</div>
-        <div class="cat-sub">${cat.sousTitre}</div>
+        <div class="cat-sub">${locked ? "Premium — débloquez avec une clé" : cat.sousTitre}</div>
       </div>
-      <span class="cat-count">${cat.phrases.length} phrases</span>
+      <span class="cat-count">${locked ? "👑" : cat.phrases.length + " phrases"}</span>
       ${done ? '<span class="cat-done">✓</span>' : ""}
     `;
-    card.addEventListener("click", () => openLesson(cat.id));
+    card.addEventListener("click", () => {
+      if (locked) { showView("profile"); }
+      else openLesson(cat.id);
+    });
     grid.appendChild(card);
   });
 }
@@ -180,6 +185,10 @@ let listenAllQueue = [];
 function openLesson(catId) {
   currentCat = CATEGORIES.find(c => c.id === catId);
   if (!currentCat) return;
+  if (currentCat.premium && !License.isPremium()) {
+    showView("profile");
+    return;
+  }
   touchActivity();
 
   document.getElementById("lesson-title").textContent =
@@ -283,9 +292,11 @@ let quizScore = 0;
 let quizAnswered = false;
 
 function startQuiz() {
-  // Génère 10 questions à partir de toutes les phrases
+  // Génère 10 questions à partir du contenu accessible
+  const premium = License.isPremium();
   const all = [];
   CATEGORIES.forEach(cat => {
+    if (cat.premium && !premium) return;
     cat.phrases.forEach((p, i) => all.push({ ...p, cat: cat.titre, key: cat.id + ":" + i }));
   });
   // Mélange
@@ -410,7 +421,39 @@ function renderProfile() {
   document.getElementById("p-words").textContent = Object.keys(state.wordsLearned).length;
   document.getElementById("p-streak").textContent = state.streak;
   document.getElementById("p-quiz").textContent = state.bestQuiz + "%";
+
+  const premium = License.isPremium();
+  const status = document.getElementById("license-status");
+  const activate = document.getElementById("license-activate");
+  if (premium) {
+    status.innerHTML = '<div class="license-badge">👑 Premium actif — merci !</div>';
+    activate.style.display = "none";
+  } else {
+    status.innerHTML = '<div class="license-badge free">Version gratuite — 2 catégories incluses</div>';
+    activate.style.display = "block";
+  }
 }
+
+/* ————— Activation de licence ————— */
+document.getElementById("license-btn").addEventListener("click", async () => {
+  const input = document.getElementById("license-input");
+  const msg = document.getElementById("license-msg");
+  const key = input.value.trim();
+  if (!key) { msg.textContent = "Entrez votre clé."; msg.className = "license-msg err"; return; }
+  msg.textContent = "Vérification…";
+  msg.className = "license-msg";
+  const ok = await License.activate(key);
+  if (ok) {
+    msg.textContent = "🎉 Licence activée ! Tout le contenu est débloqué.";
+    msg.className = "license-msg ok";
+    input.value = "";
+    renderProfile();
+    renderHome();
+  } else {
+    msg.textContent = "Clé invalide. Vérifiez et réessayez.";
+    msg.className = "license-msg err";
+  }
+});
 
 document.getElementById("btn-reset").addEventListener("click", () => {
   if (confirm("Effacer toute votre progression ?")) {
@@ -423,9 +466,13 @@ document.getElementById("btn-reset").addEventListener("click", () => {
 
 /* ————— Conversation rapide (bouton central) ————— */
 document.getElementById("btn-quick-talk").addEventListener("click", () => {
-  // Phrase aléatoire pour pratique orale rapide
+  // Phrase aléatoire pour pratique orale rapide (contenu accessible uniquement)
+  const premium = License.isPremium();
   const all = [];
-  CATEGORIES.forEach(cat => cat.phrases.forEach(p => all.push(p)));
+  CATEGORIES.forEach(cat => {
+    if (cat.premium && !premium) return;
+    cat.phrases.forEach(p => all.push(p));
+  });
   const p = all[Math.floor(Math.random() * all.length)];
   showTTSBar(p.en + "  —  " + p.fr, false);
   speak(p.en);

@@ -35,6 +35,7 @@ const CATEGORIES = [
   },
   {
     id: "restaurant",
+    premium: true,
     icon: "🍔",
     titre: "Au restaurant",
     sousTitre: "Commander comme un local",
@@ -59,6 +60,7 @@ const CATEGORIES = [
   },
   {
     id: "travail",
+    premium: true,
     icon: "💼",
     titre: "Au travail",
     sousTitre: "Réunions et bureau",
@@ -83,6 +85,7 @@ const CATEGORIES = [
   },
   {
     id: "telephone",
+    premium: true,
     icon: "📱",
     titre: "Au téléphone",
     sousTitre: "Appels et messages",
@@ -107,6 +110,7 @@ const CATEGORIES = [
   },
   {
     id: "rendezvous",
+    premium: true,
     icon: "💘",
     titre: "Rendez-vous",
     sousTitre: "Sortir et séduire",
@@ -131,6 +135,7 @@ const CATEGORIES = [
   },
   {
     id: "voyage",
+    premium: true,
     icon: "✈️",
     titre: "Voyager",
     sousTitre: "Aéroport, hotel, transport",
@@ -155,6 +160,7 @@ const CATEGORIES = [
   },
   {
     id: "shopping",
+    premium: true,
     icon: "🛍️",
     titre: "Achats",
     sousTitre: "Magasins et prix",
@@ -179,6 +185,7 @@ const CATEGORIES = [
   },
   {
     id: "sante",
+    premium: true,
     icon: "🏥",
     titre: "Santé & urgences",
     sousTitre: "Pharmacie et médecin",
@@ -203,6 +210,7 @@ const CATEGORIES = [
   },
   {
     id: "quotidien",
+    premium: true,
     icon: "🏠",
     titre: "Vie quotidienne",
     sousTitre: "Small talk et routines",
